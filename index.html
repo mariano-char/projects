@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Developer Projects</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#75c27e;--navy2:#ffffff;
+  --teal:#08857f;--teal2:#034009;
+  --amber:#e8890c;--amber2:#cbf6ca;
+  --ivory:#fffefe;--paper:#000000;
+  --ink:#000000;--muted:#040404;--spine:#000000;
+  --bg1:#0a1628;--bg2:#2b5844;
+}
+
+/* ── PAGE BACKGROUND ── */
+body{
+  background:#0a1628;
+  background-image:
+    radial-gradient(ellipse at 10% 40%,#000000 0%,transparent 50%),
+    radial-gradient(ellipse at 90% 60%,#121212 0%,transparent 50%),
+    radial-gradient(ellipse at 50% 100%,#1a0a2e 0%,transparent 40%);
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;
+  padding:16px 20px;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;top:-160px;left:50%;transform:translateX(-50%);
+  width:700px;height:360px;
+  background:radial-gradient(ellipse,rgba(13,158,135,0.14) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+/* ── HEADER ── */
+.header{text-align:center;margin-bottom:20px;animation:fadeDown 0.6s ease both;}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.header .eyebrow{font-size:0.52rem;letter-spacing:0.45em;color:#12c2a8;text-transform:uppercase;margin-bottom:4px;}
+.header h1{font-family:'Playfair Display',serif;font-size:clamp(1.3rem,3vw,1.9rem);color:var(--ivory);letter-spacing:0.04em;font-weight:400;}
+
+/* ── BOOK WRAPPER ── */
+.book-wrap{
+  position:relative;
+  width:min(820px,96vw);
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+}
+
+/* ── STICKY TABS — horizontal strip below book ── */
+.tabs{
+  display:flex;
+  flex-direction:row;
+  gap:0;
+  width:100%;
+  position:relative;
+  z-index:200;
+  margin-top:0;
+  border-radius:0 0 4px 4px;
+  overflow:hidden;
+  box-shadow:0 4px 16px rgba(0,0,0,0.4);
+}
+.tab{
+  flex:1;
+  padding:7px 4px 9px;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  transition:filter 0.22s, transform 0.18s;
+  border-right:1px solid rgba(255,255,255,0.08);
+  min-width:0;
+}
+.tab:last-child{border-right:none;}
+/* Fold corner — bottom-right like a real sticky note */
+.tab::after{
+  content:'';position:absolute;bottom:0;right:0;
+  width:0;height:0;
+  border-style:solid;
+  border-width:0 0 8px 8px;
+  border-color:transparent transparent rgba(0,0,0,0.25) transparent;
+  transition:border-width 0.18s;
+}
+.tab:hover::after{border-width:0 0 12px 12px;}
+.tab:hover{filter:brightness(1.18);transform:translateY(-2px);}
+.tab.active{transform:translateY(-4px);filter:brightness(1.25);box-shadow:0 4px 14px rgba(0,0,0,0.45);}
+/* Visited: desaturated + dark overlay */
+.tab.visited:not(.active){filter:saturate(0.35) brightness(0.7);}
+.tab.visited:not(.active):hover{filter:saturate(0.6) brightness(0.85);}
+/* Active indicator bar on top */
+.tab.active::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:rgba(255,255,255,0.55);border-radius:0;
+}
+.tab span{
+  font-size:0.44rem;letter-spacing:0.14em;text-transform:uppercase;
+  color:rgba(255,255,255,0.92);font-family:'DM Mono',monospace;
+  user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-align:center;
+}
+/* Tab colours — vivid, eye-catching palette */
+.tab[data-s="0"]{background:linear-gradient(160deg,#0eb89e,#0d9e87);}
+.tab[data-s="1"]{background:linear-gradient(160deg,#f5a623,#e8890c);}
+.tab[data-s="2"]{background:linear-gradient(160deg,#4a90e2,#2563c0);}
+.tab[data-s="3"]{background:linear-gradient(160deg,#9b59b6,#7d3c98);}
+.tab[data-s="4"]{background:linear-gradient(160deg,#e74c3c,#c0392b);}
+.tab[data-s="5"]{background:linear-gradient(160deg,#1abc9c,#16a085);}
+.tab[data-s="6"]{background:linear-gradient(160deg,#e67e22,#ca6f1e);}
+
+/* ── BOOK ── */
+.book{
+  width:100%;
+  height:clamp(500px,63vh,590px);
+  position:relative;
+  background:var(--ivory);
+  border-radius:2px 4px 4px 2px;
+  box-shadow:
+    -4px 0 12px rgba(0,0,0,0.3),
+    0 8px 40px rgba(0,0,0,0.5),
+    inset 0 0 0 1px rgba(255,255,255,0.05);
+  overflow:hidden; /* clip the flip panel */
+  display:flex;
+}
+
+/* ── SPINE ── */
+.spine{
+  position:absolute;left:50%;top:0;
+  width:9px;height:100%;
+  background:linear-gradient(to right,#08111f,#1a3260,#08111f);
+  transform:translateX(-50%);
+  z-index:50;
+  box-shadow:0 0 16px rgba(0,0,0,0.6);
+  pointer-events:none;
+}
+.spine::after{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:1px;height:100%;
+  background:linear-gradient(to bottom,transparent,rgba(192,124,42,0.5),transparent);
+}
+
+/* ── PAGE HALVES ── */
+.pg-left,.pg-right{
+  width:50%;height:100%;
+  position:relative;
+  overflow:hidden;
+  background:var(--ivory);
+}
+.pg-left{
+  border-right:1px solid rgba(27,42,74,0.08);
+  box-shadow:inset -8px 0 20px rgba(27,42,74,0.04);
+}
+.pg-right{
+  box-shadow:inset 8px 0 20px rgba(27,42,74,0.04);
+}
+
+/* Ruled line texture */
+.pg-left::after,.pg-right::after{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+  background-image:repeating-linear-gradient(transparent,transparent 28px,rgba(27,42,74,0.038) 28px,rgba(27,42,74,0.038) 29px);
+}
+/* Top accent stripe */
+.pg-left::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;z-index:2;
+  background:linear-gradient(to right,var(--teal2),var(--amber2),transparent);
+  opacity:0.7;
+}
+.pg-right::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;z-index:2;
+  background:linear-gradient(to left,var(--teal2),var(--amber2),transparent);
+  opacity:0.7;
+}
+
+/* ── SPREAD CONTENT ── */
+/* Each spread has a left-panel and right-panel */
+.spread{display:none;}
+.spread.active{display:contents;}
+
+.panel{
+  position:absolute;inset:0;
+  padding:26px 22px 20px;
+  z-index:5;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+
+/* ── FLIP ANIMATION ── */
+/* We overlay a "flipping page" div for the animation only */
+.flip-overlay{
+  position:absolute;top:0;left:0;width:50%;height:100%;
+  z-index:100;
+  pointer-events:none;
+  transform-origin:right center; /* for forward flip: page folds from right edge of left half */
+  transform-style:preserve-3d;
+  background:var(--ivory);
+  box-shadow:-4px 0 20px rgba(0,0,0,0.15);
+}
+.flip-overlay.flipping-fwd{
+  animation:flipFwd 0.7s cubic-bezier(0.645,0.045,0.355,1) forwards;
+}
+.flip-overlay.flipping-bwd{
+  animation:flipBwd 0.7s cubic-bezier(0.645,0.045,0.355,1) forwards;
+}
+@keyframes flipFwd{
+  0%  {transform:perspective(1200px) rotateY(0deg);   left:0;   opacity:1;}
+  40% {transform:perspective(1200px) rotateY(-60deg); left:0;   opacity:1;}
+  99% {transform:perspective(1200px) rotateY(-180deg);left:50%; opacity:0;}
+  100%{transform:perspective(1200px) rotateY(-180deg);left:50%; opacity:0;}
+}
+@keyframes flipBwd{
+  0%  {transform:perspective(1200px) rotateY(-180deg);left:50%;opacity:0;}
+  1%  {transform:perspective(1200px) rotateY(-180deg);left:50%;opacity:1;}
+  60% {transform:perspective(1200px) rotateY(-60deg); left:0;  opacity:1;}
+  100%{transform:perspective(1200px) rotateY(0deg);   left:0;  opacity:1;}
+}
+
+/* ── BOOK SHADOW ── */
+.book-shadow{
+  height:6px;
+  background:linear-gradient(to bottom,rgba(0,0,0,0.18),transparent);
+  pointer-events:none;
+}
+
+/* ── COVER ── */
+.cover-panel{
+  background:linear-gradient(145deg,var(--navy) 0%,#00679e 55%,#0021c8 100%);
+  color:var(--ivory);
+  display:flex;flex-direction:column;justify-content:center;
+  padding:44px 36px;height:100%;position:relative;overflow:hidden;
+}
+.cover-panel::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:200px;height:200px;border-radius:50%;
+  border:1px solid rgba(42,127,111,0.15);
+}
+.cover-panel::after{
+  content:'';position:absolute;top:-20px;right:-20px;
+  width:140px;height:140px;border-radius:50%;
+  border:1px solid rgba(192,124,42,0.1);
+}
+.cover-ornament{font-size:0.48rem;letter-spacing:0.5em;color:var(--teal2);text-transform:uppercase;margin-bottom:18px;opacity:0.85;}
+.cover-title{
+  font-family:'Playfair Display',serif;font-size:clamp(1.9rem,4.5vw,2.8rem);
+  line-height:1.08;font-weight:700;margin-bottom:12px;
+  background:linear-gradient(135deg,#f0b8db 0%,#c8dce8 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.cover-sub{font-family:'Lora',serif;font-style:italic;font-size:0.76rem;color:rgb(255, 255, 255);margin-bottom:26px;line-height:1.65;}
+.cover-div{width:52px;height:2px;margin-bottom:18px;background:linear-gradient(to right,var(--teal2),var(--amber),transparent);}
+.cover-meta{font-size:0.54rem;letter-spacing:0.2em;color:rgb(255, 255, 255);line-height:2.2;}
+.cover-bar{position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(to right,var(--teal),var(--amber));}
+
+/* ── TOC ── */
+.toc-head{font-family:'Playfair Display',serif;font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--navy);margin-bottom:16px;padding-bottom:8px;border-bottom:2px solid;border-image:linear-gradient(to right,var(--teal),var(--amber),transparent) 1;}
+.toc-item{display:flex;align-items:baseline;margin-bottom:9px;cursor:pointer;transition:all 0.2s;padding:3px 5px;border-radius:2px;}
+.toc-item:hover{background:rgba(42,127,111,0.07);}
+.toc-item:hover .ti-title{color:var(--teal);}
+.ti-num{font-size:0.47rem;color:var(--teal);min-width:16px;opacity:0.75;}
+.ti-title{font-family:'Lora',serif;font-size:0.7rem;color:var(--ink);flex:1;}
+.ti-dots{flex:0 1 28px;border-bottom:1px dotted rgba(27,42,74,0.2);margin:0 5px;height:1em;}
+.ti-pg{font-size:0.5rem;color:var(--muted);min-width:16px;text-align:right;opacity:0.7;}
+
+/* ── PROJECT TEXT ── */
+.proj-tag{font-size:0.47rem;letter-spacing:0.35em;text-transform:uppercase;color:var(--teal);margin-bottom:5px;opacity:0.9;display:flex;align-items:center;gap:6px;}
+.proj-tag::before{content:'';display:inline-block;width:14px;height:1px;background:var(--teal);opacity:0.6;}
+.proj-title{font-family:'Playfair Display',serif;font-size:clamp(0.95rem,2.2vw,1.2rem);color:var(--navy);line-height:1.2;margin-bottom:7px;font-weight:700;}
+.proj-rule{width:34px;height:2px;margin-bottom:10px;background:linear-gradient(to right,var(--teal),var(--amber));opacity:0.7;border-radius:1px;}
+.proj-body{font-family:'Lora',serif;font-size:0.68rem;color:#3a4255;line-height:1.72;}
+.proj-stack{margin-top:7px;display:flex;flex-wrap:wrap;gap:4px;}
+.tag{font-size:0.47rem;letter-spacing:0.1em;padding:2px 7px;border:1px solid rgba(42,127,111,0.35);color:var(--teal);border-radius:2px;background:rgba(42,127,111,0.05);}
+
+/* ── DEMO BOX ── */
+.demo-box{background:linear-gradient(160deg,rgba(27,42,74,0.025),rgba(42,127,111,0.03));border:1px solid rgba(27,42,74,0.1);border-top:2px solid var(--teal);border-radius:0 0 4px 4px;padding:10px 12px;margin-top:10px;flex:1;overflow:hidden;}
+.demo-label{font-size:0.44rem;letter-spacing:0.28em;text-transform:uppercase;color:var(--teal);opacity:0.8;margin-bottom:6px;}
+.mini-input{width:100%;padding:4px 7px;background:rgba(255,255,255,0.8);border:1px solid rgba(27,42,74,0.16);border-radius:2px;font-family:'DM Mono',monospace;font-size:0.56rem;color:var(--ink);outline:none;margin-bottom:4px;transition:border-color 0.2s,box-shadow 0.2s;}
+.mini-input:focus{border-color:var(--teal);box-shadow:0 0 0 2px rgba(42,127,111,0.12);}
+.mini-btn{padding:4px 11px;background:var(--navy);color:var(--ivory);border:none;border-radius:2px;font-family:'DM Mono',monospace;font-size:0.5rem;letter-spacing:0.12em;cursor:pointer;transition:background 0.18s,transform 0.1s;margin-right:3px;margin-bottom:3px;}
+.mini-btn:hover{background:var(--navy2);transform:translateY(-1px);}
+.mini-btn.sec{background:transparent;color:var(--teal);border:1px solid rgba(42,127,111,0.4);}
+.mini-btn.sec:hover{background:rgba(42,127,111,0.08);}
+.demo-resp{font-family:'DM Mono',monospace;font-size:0.5rem;color:#1d4a38;background:rgba(42,127,111,0.07);border-left:2px solid var(--teal);padding:4px 8px;border-radius:0 3px 3px 0;margin-top:5px;min-height:18px;white-space:pre-wrap;line-height:1.55;}
+.demo-resp.err{color:#6b2020;background:rgba(192,80,42,0.07);border-left-color:#c05a2a;}
+.demo-resp.hide{opacity:0;pointer-events:none;}
+
+/* Expense rows */
+.exp-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:0 8px;padding:3px 5px;border-bottom:1px solid rgba(27,42,74,0.07);font-size:0.5rem;font-family:'DM Mono',monospace;color:var(--ink);transition:background 0.15s;}
+.exp-row .amt-lbl{text-align:right;min-width:34px;}
+.exp-row .paid-lbl,.exp-row .due-lbl{text-align:center;min-width:36px;}
+.exp-row:hover{background:rgba(42,127,111,0.05);}
+.paid-lbl{color:var(--teal);font-size:0.44rem;} .due-lbl{color:var(--amber);font-size:0.44rem;} .amt-lbl{color:var(--muted);}
+
+/* Schema */
+.s-table{border:1px solid rgba(27,42,74,0.15);border-radius:3px;overflow:hidden;font-size:0.48rem;font-family:'DM Mono',monospace;margin-bottom:5px;transition:outline 0.2s;}
+.s-head{background:var(--navy);color:var(--ivory);padding:3px 7px;letter-spacing:0.12em;font-size:0.46rem;text-transform:uppercase;}
+.s-row{padding:2px 7px;color:var(--ink);border-top:1px solid rgba(27,42,74,0.07);display:flex;justify-content:space-between;}
+.s-type{color:var(--teal);opacity:0.8;}
+
+/* Terminal */
+.terminal{background:#0f1c33;border-radius:4px;padding:7px 9px;font-family:'DM Mono',monospace;font-size:0.5rem;color:#a8c4d8;line-height:1.75;flex:1;overflow:hidden;border:1px solid rgba(42,127,111,0.2);}
+.terminal .prompt{color:var(--teal2);} .terminal .ok{color:#6ec99a;} .terminal .er{color:#d4856a;}
+.cursor{display:inline-block;width:5px;height:0.7em;background:var(--teal2);animation:blink 1s step-end infinite;vertical-align:text-bottom;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* Pokémon */
+.poke-card{background:linear-gradient(135deg,rgba(27,42,74,0.05),rgba(42,127,111,0.06));border:1px solid rgba(27,42,74,0.12);border-top:2px solid var(--amber);border-radius:3px;padding:7px 9px;text-align:center;margin-bottom:5px;}
+.poke-name{font-family:'Playfair Display',serif;font-size:0.88rem;color:var(--navy);text-transform:capitalize;}
+.poke-stats{font-size:0.45rem;color:var(--muted);letter-spacing:0.1em;margin-top:2px;}
+.poke-emoji{font-size:1.3rem;margin-bottom:2px;display:block;}
+.math-q{font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--navy);text-align:center;margin:5px 0;font-weight:500;}
+.coins-d{font-size:0.5rem;color:var(--amber);text-align:center;margin-top:3px;letter-spacing:0.13em;}
+
+/* SQL */
+.sql-res{width:100%;border-collapse:collapse;font-size:0.46rem;font-family:'DM Mono',monospace;margin-top:4px;}
+.sql-res th{background:var(--navy);color:var(--ivory);padding:2px 5px;text-align:left;}
+.sql-res td{padding:2px 5px;color:var(--ink);border-bottom:1px solid rgba(27,42,74,0.07);}
+.sql-res tr:hover td{background:rgba(42,127,111,0.05);}
+@keyframes rowflash{0%{background:rgba(42,127,111,0.14)}100%{background:transparent}}
+.rowfl{animation:rowflash 0.5s ease;}
+
+/* Progress */
+.prog-bar{height:4px;background:rgba(27,42,74,0.12);border-radius:2px;overflow:hidden;margin-top:4px;}
+.prog-fill{height:100%;background:linear-gradient(to right,var(--teal),var(--amber));border-radius:2px;transition:width 0.5s ease;}
+
+/* Closing */
+.closing-panel{display:flex;flex-direction:column;justify-content:center;height:100%;text-align:center;align-items:center;}
+.closing-panel .orn{font-size:1.6rem;opacity:0.12;margin-bottom:12px;}
+.closing-panel h3{font-family:'Playfair Display',serif;font-size:1rem;color:var(--navy);font-weight:400;font-style:italic;margin-bottom:7px;}
+.closing-panel p{font-family:'Lora',serif;font-size:0.66rem;color:var(--muted);line-height:1.7;max-width:160px;margin:0 auto 14px;}
+.c-link{display:block;font-size:0.54rem;letter-spacing:0.16em;color:var(--teal);text-decoration:none;text-transform:uppercase;opacity:0.8;margin-bottom:6px;transition:opacity 0.2s,color 0.2s;}
+.c-link:hover{opacity:1;color:var(--navy);}
+
+/* Back cover */
+.back-cover{background:linear-gradient(145deg,var(--navy),#162240);color:var(--ivory);height:100%;display:flex;flex-direction:column;justify-content:center;padding:36px 28px;}
+.back-cover .lbl{font-size:0.46rem;letter-spacing:0.45em;color:var(--teal2);text-transform:uppercase;margin-bottom:12px;opacity:0.85;}
+.back-cover .qt{font-family:'Lora',serif;font-style:italic;font-size:0.74rem;line-height:1.8;color:rgba(250,248,244,0.55);margin-bottom:18px;}
+.skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%;}
+.skill-item{font-size:0.52rem;color:rgba(250,248,244,0.55);letter-spacing:0.07em;padding:2px 0;border-bottom:1px solid rgba(42,127,111,0.15);}
+.skill-item::before{content:'◆ ';color:var(--teal2);font-size:0.36rem;opacity:0.7;}
+
+/* Page number */
+.pg-num{position:absolute;bottom:12px;font-size:0.5rem;color:var(--spine);letter-spacing:0.25em;opacity:0.55;z-index:10;}
+.pg-num.l{left:14px;} .pg-num.r{right:14px;}
+
+/* ── NAV ── */
+.nav{display:flex;align-items:center;gap:16px;margin-top:18px;}
+.nav-btn{background:rgba(250,248,244,0.06);border:1px solid rgba(250,248,244,0.18);color:var(--ivory);padding:6px 18px;font-family:'DM Mono',monospace;font-size:0.54rem;letter-spacing:0.2em;cursor:pointer;text-transform:uppercase;transition:all 0.2s;border-radius:2px;}
+.nav-btn:hover{background:rgba(42,127,111,0.2);border-color:var(--teal2);}
+.nav-btn:disabled{opacity:0.18;cursor:default;}
+.nav-ind{font-size:0.54rem;letter-spacing:0.16em;color:rgba(250,248,244,0.4);min-width:90px;text-align:center;}
+.hint{font-size:0.48rem;letter-spacing:0.15em;color:rgba(42,160,142,0.4);text-align:center;margin-top:8px;text-transform:uppercase;animation:pulse 2.8s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:0.3}50%{opacity:0.75}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="eyebrow">Charmaine Mariano's Portfolio</div>
+  <h1>Software &amp; Data Engineering Stream</h1>
+</div>
+
+<div class="book-wrap">
+
+  <div class="book" id="book">
+    <div class="spine"></div>
+
+    <!-- LEFT HALF -->
+    <div class="pg-left" id="pgLeft"></div>
+
+    <!-- RIGHT HALF -->
+    <div class="pg-right" id="pgRight"></div>
+
+    <!-- FLIP ANIMATION OVERLAY (injected on demand) -->
+  </div>
+  <div class="book-shadow"></div>
+  <!-- STICKY TABS — horizontal strip below book -->
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-s="0" onclick="goTo(0)"><span>Cover</span></div>
+    <div class="tab" data-s="1" onclick="goTo(1)"><span>Flask API</span></div>
+    <div class="tab" data-s="2" onclick="goTo(2)"><span>Database</span></div>
+    <div class="tab" data-s="3" onclick="goTo(3)"><span>Console</span></div>
+    <div class="tab" data-s="4" onclick="goTo(4)"><span>Pokémon</span></div>
+    <div class="tab" data-s="5" onclick="goTo(5)"><span>Blood Bank</span></div>
+    <div class="tab" data-s="6" onclick="goTo(6)"><span>About</span></div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prevBtn" onclick="prevPage()" disabled>← Prev</button>
+  <div class="nav-ind" id="navInd">Cover</div>
+  <button class="nav-btn" id="nextBtn" onclick="nextPage()">Next →</button>
+</div>
+<div class="hint" id="hint">Click a tab or use the buttons to navigate</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// SPREADS DATA — each spread has { left, right } HTML strings
+// ═══════════════════════════════════════════════════════
+const SPREADS = [
+// 0 — Cover + TOC
+{
+label:'Cover',
+left:`
+<div class="cover-panel">
+  <div class="cover-ornament">✦ Portfolio ✦</div>
+  <div class="cover-title">Data &amp;<br>Software Engineering CFG Degree Projects</div>
+  <div class="cover-sub">A collection of Python,<br>SQL &amp; API projects</div>
+  <div class="cover-div"></div>
+  <div class="cover-meta"><div>Flask · MySQL · REST APIs</div><div>Python · Console Apps</div></div>
+  <div class="cover-bar"></div>
+</div>`,
+right:`
+<div class="panel">
+  <div class="toc-head">Table of Contents</div>
+  <div class="toc-item" onclick="goTo(1)"><span class="ti-num">I</span><span class="ti-title">Monthly Expense API</span><span class="ti-dots"></span><span class="ti-pg">02</span></div>
+  <div class="toc-item" onclick="goTo(2)"><span class="ti-num">II</span><span class="ti-title">Database Layer</span><span class="ti-dots"></span><span class="ti-pg">04</span></div>
+  <div class="toc-item" onclick="goTo(3)"><span class="ti-num">III</span><span class="ti-title">Console Client</span><span class="ti-dots"></span><span class="ti-pg">06</span></div>
+  <div class="toc-item" onclick="goTo(4)"><span class="ti-num">IV</span><span class="ti-title">Pokémon Game</span><span class="ti-dots"></span><span class="ti-pg">08</span></div>
+  <div class="toc-item" onclick="goTo(5)"><span class="ti-num">V</span><span class="ti-title">Blood Bank SQL</span><span class="ti-dots"></span><span class="ti-pg">10</span></div>
+  <div class="toc-item" onclick="goTo(6)"><span class="ti-num">VI</span><span class="ti-title">About</span><span class="ti-dots"></span><span class="ti-pg">12</span></div>
+  <span class="pg-num r">01</span>
+</div>`
+},
+
+// 1 — Flask API
+{
+label:'Flask API',
+left:`
+<div class="panel">
+  <div class="proj-tag">Project I · Flask API</div>
+  <div class="proj-title">Monthly Expense Manager</div>
+  <div class="proj-rule"></div>
+  <div class="proj-body">A REST API built with Flask connecting to MySQL to manage personal monthly expenses. Clean routing, proper HTTP semantics and custom error handling.</div>
+  <div class="proj-stack"><span class="tag">Flask</span><span class="tag">Python</span><span class="tag">REST</span><span class="tag">JSON</span></div>
+  <div class="demo-box">
+    <div class="demo-label">▸ Live Route Simulator</div>
+    <div style="display:flex;gap:3px;flex-wrap:wrap;margin-bottom:5px;">
+      <button class="mini-btn" onclick="demoRoute('GET','/expenses/')">GET /expenses</button>
+      <button class="mini-btn sec" onclick="demoRoute('POST','/expenses')">POST</button>
+      <button class="mini-btn sec" onclick="demoRoute('PUT','/expenses/3')">PUT /3</button>
+      <button class="mini-btn sec" onclick="demoRoute('GET','/savings')">GET /savings</button>
+    </div>
+    <div class="demo-resp hide" id="routeResp"></div>
+  </div>
+  <span class="pg-num l">02</span>
+</div>`,
+right:`
+<div class="panel">
+  <div class="proj-tag">Project I · Validation</div>
+  <div class="proj-title">POST Field Validator</div>
+  <div class="proj-rule"></div>
+  <div class="proj-body" style="font-size:0.63rem;">Toggle required fields off to simulate the API's missing-field errors.</div>
+  <div class="demo-box" style="flex:1;">
+    <div class="demo-label">▸ POST body — toggle fields</div>
+    <div id="fieldToggles" style="display:flex;flex-direction:column;gap:3px;margin-bottom:6px;"></div>
+    <button class="mini-btn" onclick="validateFields()">Validate →</button>
+    <div class="demo-resp hide" id="validateResp" style="margin-top:5px;"></div>
+  </div>
+  <span class="pg-num r">03</span>
+</div>`,
+init(){initValidatorToggles();}
+},
+
+// 2 — Database
+{
+label:'Database',
+left:`
+<div class="panel">
+  <div class="proj-tag">Project II · MySQL</div>
+  <div class="proj-title">Database &amp; Utility Layer</div>
+  <div class="proj-rule"></div>
+  <div class="proj-body">Abstracts all MySQL operations into clean utility functions. Parameterised queries, connection lifecycle management, dictionary cursors.</div>
+  <div class="proj-stack"><span class="tag">MySQL</span><span class="tag">Connector/Python</span><span class="tag">SQL</span></div>
+  <div class="demo-box">
+    <div class="demo-label">▸ Query Runner</div>
+    <select class="mini-input" id="querySelect" style="cursor:pointer;">
+      <option value="all">SELECT * FROM expense ORDER BY amount DESC</option>
+      <option value="paid">SELECT * WHERE Is_paid = TRUE</option>
+      <option value="savings">SELECT * FROM leftover_savings</option>
+      <option value="join">JOIN savings + expense</option>
+    </select>
+    <button class="mini-btn" onclick="runQuery()">Execute ▶</button>
+    <div id="queryResult" style="overflow-y:auto;max-height:90px;margin-top:4px;"></div>
+  </div>
+  <span class="pg-num l">04</span>
+</div>`,
+right:`
+<div class="panel">
+  <div class="proj-tag">Project II · Schema</div>
+  <div class="proj-title">Database Design</div>
+  <div class="proj-rule"></div>
+  <div class="demo-box" style="flex:1;margin-top:4px;">
+    <div class="demo-label">▸ Click a table to inspect it</div>
+    <div style="display:flex;gap:5px;margin-bottom:5px;">
+      <div style="flex:1;">
+        <div class="s-table" id="schemaExp" onclick="showSchema('expense')" style="cursor:pointer;">
+          <div class="s-head">📋 expense</div>
+          <div class="s-row"><span>Expense_id</span><span class="s-type">INT PK</span></div>
+          <div class="s-row"><span>Category</span><span class="s-type">VARCHAR</span></div>
+          <div class="s-row"><span>Amount</span><span class="s-type">DECIMAL</span></div>
+          <div class="s-row"><span>Is_paid</span><span class="s-type">BOOL</span></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;font-size:0.44rem;color:var(--teal);opacity:0.65;">
+        <span>FK</span><span style="font-size:0.9rem;">⟶</span>
+      </div>
+      <div style="flex:1;">
+        <div class="s-table" id="schemaSav" onclick="showSchema('savings')" style="cursor:pointer;">
+          <div class="s-head">💰 savings</div>
+          <div class="s-row"><span>Savings_id</span><span class="s-type">INT PK</span></div>
+          <div class="s-row"><span>Goal</span><span class="s-type">VARCHAR</span></div>
+          <div class="s-row"><span>Amount</span><span class="s-type">DECIMAL</span></div>
+          <div class="s-row"><span>Expense_id</span><span class="s-type">FK</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="demo-label" style="margin-top:6px;">▸ Savings JOIN — filter by goal</div>
+    <input class="mini-input" id="goalFilter" placeholder="Search goal or category…" oninput="filterSavings()" />
+    <div id="savingsTable" style="overflow-y:auto;max-height:100px;margin-top:2px;"></div>
+    <div class="demo-resp hide" id="schemaInfo" style="margin-top:5px;"></div>
+  </div>
+  <span class="pg-num r">05</span>
+</div>`,
+init(){initSavingsTable();}
+},
+
+// 3 — Console
+{
+label:'Console',
+left:`
+<div class="panel">
+  <div class="proj-tag">Project III · Client</div>
+  <div class="proj-title">Interactive Console Client</div>
+  <div class="proj-rule"></div>
+  <div class="proj-body">Terminal-based frontend communicating with Flask over HTTP. Menu-driven, collects user input, sends JSON payloads, displays live responses.</div>
+  <div class="proj-stack"><span class="tag">requests</span><span class="tag">CLI</span><span class="tag">HTTP Client</span></div>
+  <div class="demo-box">
+    <div class="demo-label">▸ Terminal Simulator — pick an option</div>
+    <div class="terminal" id="terminalOutput"><span class="prompt">$ </span>python main.py<br><span class="ok">What would you like to do?</span><br></div>
+    <div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:5px;">
+      <button class="mini-btn" onclick="termAction(1)" title="View Expenses">1 View</button>
+      <button class="mini-btn sec" onclick="termAction(2)" title="Add Expense">2 Add</button>
+      <button class="mini-btn sec" onclick="termAction(3)" title="Mark Paid">3 Paid</button>
+      <button class="mini-btn sec" onclick="termAction(4)" title="Savings">4 Save</button>
+      <button class="mini-btn sec" onclick="termAction(5)" title="Exit">5 Exit</button>
+    </div>
+  </div>
+  <span class="pg-num l">06</span>
+</div>`,
+right:`
+<div class="panel">
+  <div class="proj-tag">Project III · Tracker</div>
+  <div class="proj-title">Click to Mark Paid</div>
+  <div class="proj-rule"></div>
+  <div class="demo-box" style="flex:1;">
+    <div class="demo-label">▸ PUT /expenses/:id — tap a row</div>
+    <div id="expenseList"></div>
+    <div id="totalLine" style="margin-top:5px;font-size:0.46rem;color:var(--muted);"></div>
+  </div>
+  <span class="pg-num r">07</span>
+</div>`,
+init(){renderExpenses();}
+},
+
+// 4 — Pokémon
+{
+label:'Pokémon',
+left:`
+<div class="panel">
+  <div class="proj-tag">Project IV · Game</div>
+  <div class="proj-title">Pokémon Console Game</div>
+  <div class="proj-rule"></div>
+  <div class="proj-body">Blends PokeAPI calls, game logic &amp; file I/O. Earn Pokécoins by answering math questions — a perfect score wins a Pokémon of your choice.</div>
+  <div class="proj-stack"><span class="tag">PokeAPI</span><span class="tag">requests</span><span class="tag">File I/O</span><span class="tag">Game Logic</span></div>
+  <div class="demo-box">
+    <div class="demo-label">▸ Random Pokémon Roll</div>
+    <div class="poke-card" id="pokeCard">
+      <span class="poke-emoji" id="pokeEmoji">❓</span>
+      <div class="poke-name" id="pokeName">Click Roll!</div>
+      <div class="poke-stats" id="pokeStats">Height · Weight · XP</div>
+    </div>
+    <div style="display:flex;gap:3px;">
+      <button class="mini-btn" onclick="rollPokemon()">🎲 Roll</button>
+      <button class="mini-btn sec" onclick="acceptPokemon()">✓ Accept</button>
+      <button class="mini-btn sec" onclick="rejectPokemon()">✗ Re-roll</button>
+    </div>
+    <div class="demo-resp hide" id="pokeResp" style="margin-top:4px;"></div>
+  </div>
+  <span class="pg-num l">08</span>
+</div>`,
+right:`
+<div class="panel">
+  <div class="proj-tag">Project IV · Mini Game</div>
+  <div class="proj-title">Math Challenge</div>
+  <div class="proj-rule"></div>
+  <div class="demo-box" style="flex:1;">
+    <div class="demo-label">▸ Earn Pokécoins — answer 3 questions</div>
+    <div class="math-q" id="mathQ">Press Start ▶</div>
+    <div style="display:flex;gap:3px;margin-bottom:4px;">
+      <input class="mini-input" id="mathAns" placeholder="Your answer" type="number" style="flex:1;margin-bottom:0;" onkeydown="if(event.key==='Enter')checkMath()" />
+      <button class="mini-btn" onclick="checkMath()" style="margin-bottom:0;">✓</button>
+    </div>
+    <div class="demo-resp hide" id="mathResp"></div>
+    <div class="coins-d" id="coinsDisplay">💰 0 Pokécoins</div>
+    <div class="prog-bar"><div class="prog-fill" id="mathProgress" style="width:0%"></div></div>
+    <div style="text-align:center;margin-top:6px;">
+      <button class="mini-btn sec" onclick="startMath()">▶ Start Game</button>
+    </div>
+    <div id="trainerCard" style="margin-top:8px;"></div>
+  </div>
+  <span class="pg-num r">09</span>
+</div>`,
+init(){initTrainerCard();}
+},
+
+// 5 — Blood Bank
+{
+label:'Blood Bank',
+left:`
+<div class="panel">
+  <div class="proj-tag">Project V · SQL</div>
+  <div class="proj-title">Blood Bank Database</div>
+  <div class="proj-rule"></div>
+  <div class="proj-body">4-table relational database modelling a hospital blood bank. FK constraints, CHECK constraints, DEFAULT values and multi-table JOINs.</div>
+  <div class="proj-stack"><span class="tag">MySQL</span><span class="tag">Schema Design</span><span class="tag">Constraints</span></div>
+  <div class="demo-box">
+    <div class="demo-label">▸ Browse Tables</div>
+    <div style="display:flex;gap:3px;flex-wrap:wrap;margin-bottom:4px;">
+      <button class="mini-btn" onclick="bloodQuery('patients')">Patients</button>
+      <button class="mini-btn sec" onclick="bloodQuery('stock')">Stock</button>
+      <button class="mini-btn sec" onclick="bloodQuery('orders')">Orders</button>
+      <button class="mini-btn sec" onclick="bloodQuery('products')">Products</button>
+    </div>
+    <div id="bloodResult" style="max-height:110px;overflow-y:auto;"></div>
+  </div>
+  <span class="pg-num l">10</span>
+</div>`,
+right:`
+<div class="panel">
+  <div class="proj-tag">Project V · Constraints</div>
+  <div class="proj-title">Stock Monitor</div>
+  <div class="proj-rule"></div>
+  <div class="demo-box" style="flex:1;">
+    <div class="demo-label">▸ CHECK constraint: Stock_count ≤ 50</div>
+    <div id="stockMonitor" style="margin-bottom:6px;"></div>
+    <div style="display:flex;gap:3px;align-items:center;flex-wrap:wrap;">
+      <select class="mini-input" id="stockProduct" style="flex:1;cursor:pointer;margin-bottom:0;">
+        <option value="0">Red Cells (A+)</option>
+        <option value="1">Platelet (A-)</option>
+        <option value="2">FFP (B+)</option>
+        <option value="3">Cryo (B-)</option>
+      </select>
+      <button class="mini-btn" onclick="adjustStock(5)" style="margin-bottom:0;">+5</button>
+      <button class="mini-btn sec" onclick="adjustStock(-5)" style="margin-bottom:0;">−5</button>
+    </div>
+    <div class="demo-resp hide" id="stockResp" style="margin-top:4px;"></div>
+    <div style="margin-top:10px;">
+      <div class="demo-label">▸ INSERT with constraint check</div>
+      <input class="mini-input" id="newBG" placeholder="Blood group (e.g. A positive)" />
+      <input class="mini-input" id="newSC" placeholder="Stock count (max 50)" type="number" />
+      <button class="mini-btn" onclick="insertBloodStock()">INSERT →</button>
+      <div class="demo-resp hide" id="insertResp" style="margin-top:4px;"></div>
+    </div>
+  </div>
+  <span class="pg-num r">11</span>
+</div>`,
+init(){initStockMonitor();}
+},
+
+// 6 — About
+{
+label:'About',
+left:`
+<div class="panel">
+  <div class="closing-panel">
+    <div class="orn">✦</div>
+    <h3>Let's Work Together</h3>
+    <p>Open to junior developer roles, &amp; collaborative projects.</p>
+    <a class="c-link" href="https://github.com" target="_blank">⟶ github.com/mariano-char</a>
+    <a class="c-link" href="https://linkedin.com" target="_blank">⟶ linkedin.com/in/charmaine-mariano</a>
+  </div>
+  <span class="pg-num l">12</span>
+</div>`,
+right:`
+<div class="back-cover">
+  <div class="lbl">Core Skills</div>
+  <div class="skills-grid" style="margin-bottom:18px;">
+    <span class="skill-item">Python 3.13</span><span class="skill-item">Flask</span>
+    <span class="skill-item">MySQL</span><span class="skill-item">REST APIs</span>
+    <span class="skill-item">SQL Schema</span><span class="skill-item">API Clients</span>
+    <span class="skill-item">JSON / HTTP</span><span class="skill-item">File I/O</span>
+  </div>
+  <div style="border-top:1px solid rgba(42,127,111,0.25);padding-top:14px;margin-top:2px;">
+    <div style="font-size:0.43rem;letter-spacing:0.3em;color:var(--teal2);text-transform:uppercase;margin-bottom:9px;opacity:0.85;">A Note on the Journey</div>
+    <p style="font-family:'Lora',serif;font-style:italic;font-size:0.68rem;line-height:1.85;color:rgba(250,248,244,0.6);margin-bottom:10px;">Finding my way into tech.</p>
+    <p style="font-family:'Lora',serif;font-size:0.62rem;line-height:1.8;color:rgba(250,248,244,0.38);">Breaking into tech isn't a straight line. It's a series of small wins, stubborn problems, and the quiet pride of code that finally runs.</p>
+    <p style="font-family:'Lora',serif;font-size:0.62rem;line-height:1.8;color:rgba(250,248,244,0.38);">If you're reading this, thank you for taking the time to see my work.</p>
+    <p style="font-family:'Lora',serif;font-style:bold;font-size:0.62rem;line-height:1.8;color:rgba(250,248,244,0.38);">The frontend of this portfolio was developed with assistance from Claude (by Anthropic) to visually showcase the backend architecture, APIs, and services that I built for my projects.</p>
+    </div>
+</div>`
+}
+];
+
+// ═══════════════════════════════════════════════════════
+// BOOK NAVIGATION
+// ═══════════════════════════════════════════════════════
+let cur = 0, animating = false;
+
+const visitedSpreads = new Set();
+
+function renderSpread(idx){
+  document.getElementById('pgLeft').innerHTML  = SPREADS[idx].left;
+  document.getElementById('pgRight').innerHTML = SPREADS[idx].right;
+  if(SPREADS[idx].init) SPREADS[idx].init();
+  // Mark as visited
+  visitedSpreads.add(idx);
+  // Update tabs: active = current, visited = already seen, default = unvisited
+  document.querySelectorAll('.tab').forEach(t=>{
+    const s = parseInt(t.dataset.s);
+    t.classList.toggle('active', s === idx);
+    t.classList.toggle('visited', visitedSpreads.has(s) && s !== idx);
+  });
+  document.getElementById('navInd').textContent = SPREADS[idx].label;
+  document.getElementById('prevBtn').disabled = idx===0;
+  document.getElementById('nextBtn').disabled = idx===SPREADS.length-1;
+  document.getElementById('hint').textContent = idx===SPREADS.length-1
+    ? 'End of portfolio — press Prev to go back'
+    : 'Click a tab or use the buttons to navigate';
+}
+
+function goTo(idx, direction){
+  if(idx===cur || animating) return;
+  const dir = direction !== undefined ? direction : (idx>cur ? 'fwd' : 'bwd');
+  animating = true;
+
+  // Create flip overlay showing current left/right page snapshot
+  const book = document.getElementById('book');
+  const overlay = document.createElement('div');
+  overlay.className = 'flip-overlay';
+
+  // For forward flip: snapshot the right side (it flips away)
+  // For backward flip: snapshot the left side (it flips back)
+  if(dir==='fwd'){
+    // Overlay sits over the LEFT half and sweeps right
+    overlay.style.cssText = 'position:absolute;top:0;left:0;width:50%;height:100%;z-index:100;background:var(--ivory);transform-origin:right center;pointer-events:none;';
+    // Copy the left panel's background for a brief moment
+    overlay.innerHTML = document.getElementById('pgLeft').innerHTML;
+    overlay.style.padding = '26px 22px 20px';
+    overlay.style.overflow = 'hidden';
+  } else {
+    overlay.style.cssText = 'position:absolute;top:0;left:50%;width:50%;height:100%;z-index:100;background:var(--ivory);transform-origin:left center;pointer-events:none;';
+    overlay.innerHTML = document.getElementById('pgRight').innerHTML;
+    overlay.style.padding = '26px 22px 20px';
+    overlay.style.overflow = 'hidden';
+  }
+  book.appendChild(overlay);
+
+  // Animate
+  requestAnimationFrame(()=>{
+    overlay.style.transition = 'transform 0.65s cubic-bezier(0.645,0.045,0.355,1), opacity 0.65s ease';
+    overlay.style.opacity = '1';
+    if(dir==='fwd'){
+      overlay.style.transformOrigin = 'right center';
+      overlay.style.transform = 'perspective(1100px) rotateY(-180deg)';
+      overlay.style.opacity = '0';
+    } else {
+      overlay.style.transformOrigin = 'left center';
+      overlay.style.transform = 'perspective(1100px) rotateY(180deg)';
+      overlay.style.opacity = '0';
+    }
+  });
+
+  // Swap content halfway through
+  setTimeout(()=>{ cur=idx; renderSpread(cur); }, 320);
+
+  // Remove overlay after animation
+  setTimeout(()=>{
+    overlay.remove();
+    animating = false;
+  }, 680);
+}
+
+function nextPage(){ if(cur<SPREADS.length-1) goTo(cur+1,'fwd'); }
+function prevPage(){ if(cur>0) goTo(cur-1,'bwd'); }
+
+// ═══════════════════════════════════════════════════════
+// DEMO FUNCTIONS
+// ═══════════════════════════════════════════════════════
+
+// Spread 1 — Route demo
+const routeMap={
+  'GET/expenses/':`200 OK\n[\n  {"id":5,"category":"pet_care","amount":1000},\n  {"id":4,"category":"gas","amount":500},\n  {"id":1,"category":"mortgage","amount":900}\n]`,
+  'POST/expenses':`200 OK\n{"message":"expense added successfully","id":11}`,
+  'PUT/expenses/3':`200 OK\n{"message":"expense added successfully","id":3}`,
+  'GET/savings':`200 OK\n[\n  {"goal":"vacation abroad","able_to_save":500.50},\n  {"goal":"retirement","able_to_save":500.00}\n]`
+};
+function demoRoute(m,p){ show('routeResp',routeMap[m+p]||'500\n{"error":"unexpected error"}',''); }
+
+// Spread 1 — Field validator
+const reqFields=['Expense_category','Amount','Reference_information','Deadline_date','Payment_date','Is_paid'];
+function initValidatorToggles(){
+  const c=document.getElementById('fieldToggles'); if(!c)return;
+  c.innerHTML='';
+  reqFields.forEach(f=>{
+    const l=document.createElement('label');
+    l.style.cssText='display:flex;align-items:center;gap:5px;cursor:pointer;font-family:"DM Mono",monospace;font-size:0.49rem;color:var(--ink);';
+    l.innerHTML=`<input type="checkbox" checked id="ff_${f}" style="accent-color:var(--teal);width:10px;height:10px;"> ${f}`;
+    c.appendChild(l);
+  });
+}
+function validateFields(){
+  const missing=reqFields.filter(f=>{const e=document.getElementById('ff_'+f);return e&&!e.checked;});
+  if(!missing.length) show('validateResp','200 OK\n{"message":"All fields valid — ready to INSERT"}','');
+  else show('validateResp',`404\n{"error":"missing required field: ${missing[0]}"}`, 'err');
+}
+
+// Spread 2 — Query runner
+const qData={
+  all:[{id:5,category:'pet_care',amount:'£1000',paid:'No'},{id:4,category:'gas',amount:'£500',paid:'No'},{id:1,category:'mortgage',amount:'£900',paid:'No'},{id:7,category:'car',amount:'£400',paid:'No'}],
+  paid:[{id:1,category:'mortgage',amount:'£900',paid:'Yes'},{id:2,category:'electricity',amount:'£200',paid:'Yes'}],
+  savings:[{id:1,goal:'emergency fund',amount:'£200'},{id:2,goal:'vacation abroad',amount:'£500.50'},{id:3,goal:'new gadget',amount:'£50'}],
+  join:[{goal:'emergency fund',category:'monthly mortgage'},{goal:'vacation abroad',category:'electricity'},{goal:'new gadget',category:'water'}]
+};
+function runQuery(){
+  const v2=document.getElementById('querySelect')?.value;
+  const rows=qData[v2]||[]; const el=document.getElementById('queryResult'); if(!el)return;
+  if(!rows.length){el.innerHTML='<div style="font-size:0.48rem;color:#8a3a3a;">No rows.</div>';return;}
+  const keys=Object.keys(rows[0]);
+  let h=`<table class="sql-res"><thead><tr>${keys.map(k=>`<th>${k}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach((r,i)=>{h+=`<tr id="qr${i}">${keys.map(k=>`<td>${r[k]}</td>`).join('')}</tr>`;});
+  h+='</tbody></table>'; el.innerHTML=h;
+  rows.forEach((_,i)=>setTimeout(()=>{const t=document.getElementById('qr'+i);if(t)t.classList.add('rowfl');},i*80));
+}
+
+// Spread 2 — Schema
+function showSchema(tbl){
+  const info={
+    expense:'✓ PK: Expense_id (AUTO_INCREMENT)\n✓ BOOLEAN Is_paid DEFAULT FALSE\n✓ DECIMAL(10,2) for Amount\n→ Results ordered by amount DESC',
+    savings:'✓ FK: Expense_id → expense(Expense_id)\n✓ DECIMAL(6,2) for saved amount\n✓ JOINed with expense for report'
+  };
+  ['schemaExp','schemaSav'].forEach(id=>{const t=document.getElementById(id);if(t)t.style.outline='none';});
+  const tgt=document.getElementById(tbl==='expense'?'schemaExp':'schemaSav');
+  if(tgt)tgt.style.outline='2px solid rgba(42,127,111,0.55)';
+  show('schemaInfo',info[tbl],'');
+}
+
+// Spread 2 — Savings filter
+const savData=[
+  {goal:'emergency fund',amount:'£200',category:'monthly mortgage'},
+  {goal:'vacation abroad',amount:'£500.50',category:'electricity'},
+  {goal:'new gadget',amount:'£50',category:'water'},
+  {goal:'clothes',amount:'£20.25',category:'gas'},
+  {goal:'car maintenance',amount:'£90',category:'pet care'},
+  {goal:'shoes',amount:'£40',category:'groceries'},
+  {goal:'stocks & shares ISA',amount:'£100.50',category:'car'},
+  {goal:'retirement',amount:'£500',category:'subscriptions'},
+  {goal:'investment',amount:'£20',category:'council tax'},
+];
+function initSavingsTable(){ filterSavings(); }
+function filterSavings(){
+  const f=(document.getElementById('goalFilter')?.value||'').toLowerCase();
+  const filtered=savData.filter(r=>r.goal.includes(f)||r.category.includes(f));
+  const el=document.getElementById('savingsTable'); if(!el)return;
+  if(!filtered.length){el.innerHTML='<div style="font-size:0.48rem;color:#8a3a3a;">No matches.</div>';return;}
+  let h=`<table class="sql-res"><thead><tr><th>goal</th><th>amount</th><th>expense</th></tr></thead><tbody>`;
+  filtered.forEach(r=>{h+=`<tr><td>${r.goal}</td><td>${r.amount}</td><td>${r.category}</td></tr>`;});
+  h+='</tbody></table>'; el.innerHTML=h;
+}
+
+// Spread 3 — Terminal
+const termR={
+  1:['GET /expenses/','[200 OK] — 10 expenses loaded','  pet_care: £1000 ⚠ unpaid','  gas: £500 ⚠ unpaid'],
+  2:['POST /expenses','Category: utilities | Amount: 75.00','[200 OK] — {"id":11,"message":"expense added"}'],
+  3:['PUT /expenses/1','Payment date: 2025-10-04','[200 OK] — {"id":1,"message":"expense added"}'],
+  4:['GET /savings','[200 OK] — 10 savings goals','  vacation abroad: £500.50'],
+  5:['Exiting…','No update for now. Goodbye!']
+};
+function termAction(n){
+  const out=document.getElementById('terminalOutput'); if(!out)return;
+  const lines=termR[n]||[];
+  let h=`<span class="prompt">$ </span>python main.py<br><span class="ok">What would you like to do?</span><br><span class="prompt">&gt; </span>Choice: ${n}<br>`;
+  lines.forEach(l=>{
+    const cls=l.startsWith('[200')?'ok':l.startsWith('GET')||l.startsWith('POST')||l.startsWith('PUT')||l.startsWith('Exit')?'prompt':'';
+    h+=`<span class="${cls}">${l}</span><br>`;
+  });
+  if(n!==5)h+='<span class="cursor"></span>';
+  out.innerHTML=h;
+}
+
+// Spread 3 — Expense list
+const expData=[
+  {id:1,cat:'Mortgage',amt:900,paid:false},{id:4,cat:'Gas',amt:500,paid:false},
+  {id:8,cat:'Child Care',amt:450,paid:false},{id:7,cat:'Car',amt:400,paid:false},
+  {id:6,cat:'Groceries',amt:300,paid:false},{id:2,cat:'Electricity',amt:200,paid:false},
+  {id:9,cat:'Subscriptions',amt:150,paid:false},{id:10,cat:'Council Tax',amt:100,paid:false},
+];
+function renderExpenses(){
+  const el=document.getElementById('expenseList'); const tot=document.getElementById('totalLine');
+  if(!el)return;
+  el.innerHTML=expData.map(e=>`<div class="exp-row" onclick="togglePaid(${e.id})" style="cursor:pointer;${e.paid?'opacity:0.5;text-decoration:line-through;':''}" title="Click to mark paid">
+    <span>${e.cat}</span><span class="amt-lbl">£${e.amt}</span><span class="${e.paid?'paid-lbl':'due-lbl'}">${e.paid?'✓':'●'}</span></div>`).join('');
+  const paid=expData.filter(e=>e.paid).reduce((s,e)=>s+e.amt,0);
+  const total=expData.reduce((s,e)=>s+e.amt,0);
+  if(tot)tot.textContent=`Paid: £${paid} of £${total}`;
+}
+function togglePaid(id){const e=expData.find(x=>x.id===id);if(e)e.paid=!e.paid;renderExpenses();}
+
+// Spread 4 — Pokémon roll
+const pokemons=[
+  {name:'Pikachu',emoji:'⚡',h:4,w:60,xp:112},{name:'Charmander',emoji:'🔥',h:6,w:85,xp:62},
+  {name:'Squirtle',emoji:'💧',h:5,w:90,xp:63},{name:'Bulbasaur',emoji:'🌿',h:7,w:69,xp:64},
+  {name:'Gengar',emoji:'👻',h:15,w:405,xp:225},{name:'Eevee',emoji:'🦊',h:3,w:65,xp:65},
+  {name:'Snorlax',emoji:'😴',h:21,w:4600,xp:189},{name:'Mewtwo',emoji:'🔮',h:20,w:1220,xp:306},
+];
+let curPoke=null;
+function rollPokemon(){
+  curPoke=pokemons[Math.floor(Math.random()*pokemons.length)];
+  set('pokeName',curPoke.name); set('pokeEmoji',curPoke.emoji);
+  set('pokeStats',`Height:${curPoke.h}dm · Weight:${curPoke.w}hg · XP:${curPoke.xp}`);
+  hide('pokeResp');
+}
+function acceptPokemon(){
+  if(!curPoke){rollPokemon();return;}
+  show('pokeResp',`✓ ${curPoke.name} accepted! "Gotta catch 'em all!"`,'');
+  window._trainerData={poke:curPoke.name,emoji:curPoke.emoji,coins:window._mathScore||0,mathCorrect:mathScore,mathTotal:MATH_TOTAL};
+  initTrainerCard();
+}
+function rejectPokemon(){
+  show('pokeResp','✗ Re-rolling... "Find a better trainer!"','err');
+  setTimeout(rollPokemon,600);
+}
+
+// Spread 4 — Math game
+let mathX,mathY,mathScore=0,mathQNum=0; window._mathScore=0;
+const MATH_TOTAL=3;
+function startMath(){
+  mathScore=0; mathQNum=0; window._mathScore=0;
+  set('coinsDisplay','💰 0 Pokécoins');
+  const mp=document.getElementById('mathProgress'); if(mp)mp.style.width='0%';
+  hide('mathResp'); nextMathQ();
+}
+function nextMathQ(){
+  if(mathQNum>=MATH_TOTAL){
+    set('mathQ',mathScore===MATH_TOTAL?'🎉 Perfect! You win!':'Done! '+mathScore+'/'+MATH_TOTAL+' correct');
+    const mp=document.getElementById('mathProgress'); if(mp)mp.style.width='100%';
+    return;
+  }
+  mathX=Math.floor(Math.random()*50)+1; mathY=Math.floor(Math.random()*50)+1;
+  set('mathQ',`Q${mathQNum+1}: ${mathX} + ${mathY} = ?`);
+  const a=document.getElementById('mathAns'); if(a){a.value='';a.focus();}
+}
+function checkMath(){
+  const inp=document.getElementById('mathAns'); if(!inp||mathQNum>=MATH_TOTAL)return;
+  const ans=parseInt(inp.value);
+  if(isNaN(ans)){show('mathResp','Enter a valid number!','err');return;}
+  mathQNum++;
+  if(ans===mathX+mathY){mathScore++;window._mathScore=mathScore*10;show('mathResp','✓ Correct! +10 Pokécoins','');}
+  else show('mathResp','✗ Wrong. Answer was '+(mathX+mathY),'err');
+  set('coinsDisplay','💰 '+(mathScore*10)+' Pokécoins');
+  const mp=document.getElementById('mathProgress'); if(mp)mp.style.width=`${(mathQNum/MATH_TOTAL)*100}%`;
+  setTimeout(()=>{ nextMathQ(); if(mathQNum>=MATH_TOTAL && window._trainerData){ window._trainerData.coins=mathScore*10; window._trainerData.mathCorrect=mathScore; window._trainerData.mathTotal=MATH_TOTAL; initTrainerCard(); } },650);
+}
+
+// Spread 4 — Trainer card
+function initTrainerCard(){
+  const el=document.getElementById('trainerCard'); if(!el)return;
+  const d=window._trainerData;
+  // If neither pokemon nor math done yet, show placeholder prompt
+  if(!d){
+    el.innerHTML=`<div style="border:1px dashed rgba(27,42,74,0.18);border-radius:3px;padding:10px 12px;text-align:center;">
+      <div style="font-size:0.46rem;color:var(--muted);font-family:'Lora',serif;font-style:italic;line-height:1.8;">
+        Roll &amp; accept a Pokémon on the left page,<br>then answer the math challenge above<br>to generate your Trainer Card ✨
+      </div></div>`;
+    return;
+  }
+  const moods=['Happy 😊','Excited 🤩','Sleepy 😴','Haaangry 😋'];
+  const level=Math.max(1,Math.floor(d.coins/10))+Math.floor(Math.random()*3);
+  const mood=moods[Math.floor(Math.random()*moods.length)];
+  const perfect=d.coins>=30;
+  const scoreLabel=d.coins>=30?'🏆 Perfect score!':d.coins>=20?'⭐ Good effort!':d.coins>=10?'📚 Keep training!':'🌱 Just starting out';
+  el.innerHTML=`
+  <div style="background:linear-gradient(135deg,rgba(27,42,74,0.06),rgba(42,127,111,0.08));border:1px solid rgba(27,42,74,0.14);border-top:3px solid var(--amber2);border-radius:3px;padding:10px 12px;position:relative;overflow:hidden;">
+    <div style="position:absolute;top:6px;right:8px;font-size:1.1rem;opacity:0.18;">${d.emoji||'⚡'}</div>
+    <div style="font-size:0.43rem;letter-spacing:0.25em;color:var(--teal);margin-bottom:7px;text-transform:uppercase;">✦ Trainer Card Generated ✦</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-family:'DM Mono',monospace;font-size:0.49rem;line-height:1.85;color:var(--ink);">
+      <div>🎲 Partner</div><div><strong style="text-transform:capitalize;color:var(--navy2);">${d.poke}</strong></div>
+      <div>💰 Pokécoins</div><div><strong style="color:var(--amber);">${d.coins}</strong></div>
+      <div>🔥 Level</div><div><strong>${level}</strong></div>
+      <div>👾 Mood</div><div><strong>${mood}</strong></div>
+      <div>📊 Math</div><div><strong style="color:${d.coins>=30?'var(--teal)':d.coins>=10?'var(--amber)':'#c05a2a'};">${d.mathCorrect||0}/${d.mathTotal||3} correct</strong></div>
+    </div>
+    <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(27,42,74,0.1);font-size:0.44rem;color:var(--teal);letter-spacing:0.08em;">${scoreLabel}</div>
+  </div>`;
+}
+
+// Spread 5 — Blood bank
+const bloodDB={
+  patients:[{id:1,name:'Alpha Beta',age:20,blood:'A-',product:'Red cells'},{id:2,name:'Charlie Delta',age:21,blood:'AB+',product:'Washed RBC'},{id:5,name:'India Juliet',age:25,blood:'O+',product:'HLA Platelet'},{id:7,name:'Mike November',age:40,blood:'O-',product:'Granulocytes'}],
+  stock:[{stock_id:1,product:'Red cells',blood:'A+',count:30},{stock_id:2,product:'Platelet',blood:'A-',count:30},{stock_id:3,product:'FFP',blood:'B+',count:30},{stock_id:8,product:'O- RBC',blood:'O-',count:30}],
+  orders:[{order_id:1,patient:'Alpha Beta',product:'Red cells',price:'£100',date:'2025-09-29'},{order_id:3,patient:'Echo Fox',product:'FFP',price:'£300',date:'2025-10-01'},{order_id:5,patient:'India Juliet',product:'HLA Platelet',price:'£500',date:'2025-10-10'}],
+  products:[{id:1,type:'Red cells',vol_ml:200},{id:2,type:'Platelet',vol_ml:180},{id:3,type:'FFP',vol_ml:230},{id:4,type:'Cryoprecipitate',vol_ml:250}]
+};
+function bloodQuery(tbl){
+  const rows=bloodDB[tbl]||[]; const el=document.getElementById('bloodResult'); if(!el)return;
+  const keys=Object.keys(rows[0]||{});
+  let h=`<table class="sql-res"><thead><tr>${keys.map(k=>`<th>${k}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach((r,i)=>{h+=`<tr id="br${i}">${keys.map(k=>`<td>${r[k]}</td>`).join('')}</tr>`;});
+  h+='</tbody></table>'; el.innerHTML=h;
+  rows.forEach((_,i)=>setTimeout(()=>{const t=document.getElementById('br'+i);if(t)t.classList.add('rowfl');},i*80));
+}
+
+// Spread 5 — Stock monitor
+let stockLvl=[30,30,30,30];
+const stockNames=['Red Cells (A+)','Platelet (A-)','FFP (B+)','Cryo (B-)'];
+function initStockMonitor(){ renderStock(); }
+function renderStock(){
+  const el=document.getElementById('stockMonitor'); if(!el)return;
+  el.innerHTML=stockNames.map((n,i)=>{
+    const pct=(stockLvl[i]/50)*100;
+    const col=stockLvl[i]<=10?'#c05a2a':stockLvl[i]<=25?'#c07c2a':'var(--teal)';
+    return `<div style="margin-bottom:5px;"><div style="display:flex;justify-content:space-between;font-size:0.46rem;font-family:'DM Mono',monospace;margin-bottom:2px;">
+      <span>${n}</span><span style="color:${col};font-weight:500;">${stockLvl[i]}/50</span></div>
+      <div class="prog-bar"><div style="height:100%;width:${pct}%;background:${col};border-radius:2px;transition:width 0.4s;"></div></div></div>`;
+  }).join('');
+}
+function adjustStock(delta){
+  const sel=document.getElementById('stockProduct'); if(!sel)return;
+  const idx=parseInt(sel.value), nv=stockLvl[idx]+delta;
+  if(nv>50){show('stockResp','✗ ERROR 3819\nCHECK violated! Stock_count '+nv+' > max 50.','err');return;}
+  if(nv<0){show('stockResp','✗ Cannot go below 0.','err');return;}
+  stockLvl[idx]=nv;
+  show('stockResp',`✓ UPDATE blood_stock SET Stock_count=${nv}\n1 row affected.`,'');
+  renderStock();
+}
+function insertBloodStock(){
+  const bg=v('newBG'), sc=parseInt(v2('newSC'));
+  if(!bg)return show('insertResp','✗ Blood group cannot be empty.','err');
+  if(isNaN(sc)||sc<0)return show('insertResp','✗ Stock count must be positive.','err');
+  if(sc>50)return show('insertResp',`✗ ERROR 3819\nCHECK violated! ${sc} > max 50.`,'err');
+  show('insertResp',`✓ INSERT INTO blood_stock VALUES(...,'${bg}',${sc})\n1 row inserted.`,'');
+}
+
+// ── UTILS ──────────────────────────────────────────────
+function v(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+function v2(id){const e=document.getElementById(id);return e?e.value:'';}
+function set(id,txt){const e=document.getElementById(id);if(e)e.textContent=txt;}
+function show(id,msg,cls){const e=document.getElementById(id);if(!e)return;e.textContent=msg;e.className='demo-resp'+(cls?' '+cls:'');}
+function hide(id){const e=document.getElementById(id);if(e)e.className='demo-resp hide';}
+
+// ── BOOT ───────────────────────────────────────────────
+renderSpread(0);
+</script>
+</body>
+</html>
+
+# The front-end demo portfolio was developed with assistance from Claude (by Anthropic) to visually showcase the backend architecture, APIs, and services that I built for my projects. The backend code for each of my projects showcased is custom-built and is not generated by any AI. The content of the projects, including descriptions and backend codes, were created by me as part of the Code First Girls Degree projects. This is to present my skills and experience I have gained through the course. Thank you for taking the time to explore my work!
